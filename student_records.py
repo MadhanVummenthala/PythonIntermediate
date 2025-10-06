@@ -4,6 +4,13 @@ import re
 # Import the operating system module for file path operations and file existence checks
 import os   
 
+# Import email utilities for better email validation
+from email.utils import parseaddr
+
+# Constants for file paths (addressing comment #2)
+STUDENTS_FILE = "students.txt"
+REPORT_FILE = "report.txt"
+
 # OOP: Student Class
 
 # Define a class called Student to represent individual student objects
@@ -47,18 +54,34 @@ class Student:
     # Special method that defines how Student objects are displayed when printed
     def __str__(self):
         # Docstring explaining the purpose of this method
-        """formatted student info when printed."""
+        """Formatted student info when printed."""
         # Return formatted string with name, marks, email, and calculated grade
         return f"{self.name} ({self.marks}) - {self.email} | Grade: {self.grade()}"
+    
+    # Special method for debugging and logging (addressing comment #3)
+    def __repr__(self):
+        # Docstring explaining the purpose of this method
+        """Unambiguous representation of Student object for debugging."""
+        # Return string that could recreate the object
+        return f"Student('{self.name}', {self.marks}, '{self.email}')"
 
 # Regex Utils
 
-# Function to validate email addresses using regular expressions
+# Function to validate email addresses using more strict regex (addressing comment #1)
 def is_valid_email(email: str) -> bool:
     # Docstring explaining what this function does
-    """Check if an email address is valid using regex."""
-    # Define regex pattern: alphanumeric + dots/hyphens @ domain . extension
-    pattern = r'^[\w\.-]+@[\w\.-]+\.\w+$'   
+    """Check if an email address is valid using strict regex and email utils."""
+    # First try using built-in email parser for safer validation
+    try:
+        parsed_name, parsed_email = parseaddr(email)
+        if not parsed_email or '@' not in parsed_email:
+            return False
+    except:
+        return False
+    
+    # More strict regex pattern that prevents issues like abc@.com
+    # Ensures domain has at least one character before and after the dot
+    pattern = r'^[a-zA-Z0-9]([a-zA-Z0-9._-]*[a-zA-Z0-9])?@[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?\.[a-zA-Z]{2,}$'   
     # Use re.match to check if email matches pattern, return True if match found
     return re.match(pattern, email) is not None
 
@@ -103,6 +126,10 @@ def top_students(students, n=3):
 
 # File Handling
 
+# Helper function to print file path (addressing comment #4)
+def print_file_saved(file_path, action="saved"):
+    """Helper function to print where file was saved with full path."""
+    print(f"File {action} to: {os.path.abspath(file_path)}")
 
 # Function to read student data from a text file
 def read_students(file_path):
@@ -192,10 +219,10 @@ def menu():
     # Initialize empty list to store Student objects
     students = []
 
-    # Try to load existing student data from file at program start
-    lines = read_students("students.txt")
-    # Show user where we're looking for the file (full path)
-    print("Loading students from:", os.path.abspath("students.txt"))
+    # Try to load existing student data from file at program start (using constant)
+    lines = read_students(STUDENTS_FILE)
+    # Show user where we're looking for the file (full path) using helper
+    print("Loading students from:", os.path.abspath(STUDENTS_FILE))
 
     # Process each line from the file
     for line in lines:
@@ -251,26 +278,26 @@ def menu():
             # Display report with extra newline for readability
             print("\n" + report)
 
-        # Handle option 3: Save report to file
+        # Handle option 3: Save report to file (using constants and helper)
         elif choice == "3":
             # Generate the formatted report
             report = generate_report(students)
             # Write report to file
-            write_report("report.txt", report)
-            # Show user where the file was saved (full path)
-            print("Report saved to:", os.path.abspath("report.txt"))
+            write_report(REPORT_FILE, report)
+            # Show user where the file was saved using helper function
+            print_file_saved(REPORT_FILE, "saved")
 
-        # Handle option 4: Save student data to file
+        # Handle option 4: Save student data to file (using constants and helper)
         elif choice == "4":
             # Write all students to the data file
-            write_students("students.txt", students)
-            # Show user where the file was saved (full path)
-            print("Students saved to:", os.path.abspath("students.txt"))
+            write_students(STUDENTS_FILE, students)
+            # Show user where the file was saved using helper function
+            print_file_saved(STUDENTS_FILE, "saved")
 
         # Handle option 5: Exit program
         elif choice == "5":
             # Display goodbye message
-            print("Exiting Student Management System. Goodbye!")
+            print("Exiting Student Management System.")
             # Break out of the while loop to end program
             break
 
@@ -283,5 +310,5 @@ def menu():
 
 # Check if this file is being run directly (not imported as a module)
 if __name__ == "__main__":
-    # Start the interactive menu system
+    # Start the menu system
     menu()
